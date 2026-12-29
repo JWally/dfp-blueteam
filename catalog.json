@@ -1,0 +1,209 @@
+{
+  "pages": [
+    "README.md",
+    "field-guide/README.md",
+    "field-guide/switching.md",
+    "field-guide/requests.md",
+    "field-guide/browser.md",
+    "field-guide/interaction.md",
+    "field-guide/evidence.md",
+    "field-guide/examples/README.md",
+    "field-guide/hardening.md",
+    "field-guide/after-action.md",
+    "field-guide/testing.md",
+    "field-guide/numbered.md"
+  ],
+  "field_guide": {
+    "reviewed": "2026-12-29",
+    "hardening": "field-guide/hardening.md",
+    "after_action": "field-guide/after-action.md",
+    "numbered_catalog": {
+      "offline": "field-guide/index.html",
+      "matrix": "field-guide/index.html#matrix",
+      "numbered": "field-guide/numbered.md",
+      "method": "field-guide/testing.md",
+      "trials": "field-guide/trials.json",
+      "examples": "field-guide/examples/checks.js",
+      "collector": "field-guide/examples/measure.js",
+      "checks": 223,
+      "paired": 47,
+      "input_only": 8,
+      "self_tests": 2,
+      "examples_only": 166,
+      "builds": 33,
+      "runs_per_arm": 3
+    },
+    "index": "field-guide/README.md",
+    "evidence_notes": "field-guide/evidence.md",
+    "techniques": {
+      "S1": {
+        "name": "Context changes before confirmation",
+        "page": "field-guide/switching.md",
+        "anchor": "s1-context-changes-before-confirmation",
+        "evidence": "access",
+        "note": "R1"
+      },
+      "S2": {
+        "name": "A profile changes and then returns",
+        "page": "field-guide/switching.md",
+        "anchor": "s2-a-profile-changes-and-then-returns",
+        "evidence": "proposal",
+        "note": "R1"
+      },
+      "S3": {
+        "name": "One handle serves many accounts",
+        "page": "field-guide/switching.md",
+        "anchor": "s3-one-handle-serves-many-accounts",
+        "evidence": "proposal",
+        "note": "R6"
+      },
+      "S4": {
+        "name": "One account acquires many handles",
+        "page": "field-guide/switching.md",
+        "anchor": "s4-one-account-acquires-many-handles",
+        "evidence": "proposal",
+        "note": "R6"
+      },
+      "S5": {
+        "name": "Different accounts converge on one destination",
+        "page": "field-guide/switching.md",
+        "anchor": "s5-different-accounts-converge-on-one-destination",
+        "evidence": "proposal",
+        "note": "R7"
+      },
+      "S6": {
+        "name": "A checkpoint fails but the journey continues",
+        "page": "field-guide/switching.md",
+        "anchor": "s6-a-checkpoint-fails-but-the-journey-continues",
+        "evidence": "proposal",
+        "note": "R7"
+      },
+      "E1": {
+        "name": "Establish which address the service observed",
+        "page": "field-guide/requests.md",
+        "anchor": "e1-establish-which-address-the-service-observed",
+        "evidence": "proposal",
+        "note": "R8"
+      },
+      "E2": {
+        "name": "Tie approval to the final operation",
+        "page": "field-guide/requests.md",
+        "anchor": "e2-tie-approval-to-the-final-operation",
+        "evidence": "mechanism",
+        "note": "R9"
+      },
+      "E3": {
+        "name": "Detect silently missing checks",
+        "page": "field-guide/requests.md",
+        "anchor": "e3-detect-silently-missing-checks",
+        "evidence": "signal",
+        "note": "R10"
+      },
+      "E4": {
+        "name": "Match the page to the submitted action",
+        "page": "field-guide/requests.md",
+        "anchor": "e4-match-the-page-to-the-submitted-action",
+        "evidence": "mechanism",
+        "note": "R11"
+      },
+      "E5": {
+        "name": "Verify independent network observations",
+        "page": "field-guide/requests.md",
+        "anchor": "e5-verify-independent-network-observations",
+        "evidence": "mechanism",
+        "note": "R8"
+      },
+      "E6": {
+        "name": "Reconcile detection with enforcement",
+        "page": "field-guide/requests.md",
+        "anchor": "e6-reconcile-detection-with-enforcement",
+        "evidence": "access",
+        "note": "R5"
+      },
+      "B1": {
+        "name": "Compare browser claims across contexts",
+        "page": "field-guide/browser.md",
+        "anchor": "b1-compare-browser-claims-across-contexts",
+        "evidence": "signal",
+        "note": "R2"
+      },
+      "B2": {
+        "name": "Compare an API declaration with its behavior",
+        "page": "field-guide/browser.md",
+        "anchor": "b2-compare-an-api-declaration-with-its-behavior",
+        "evidence": "signal",
+        "note": "R3"
+      },
+      "B3": {
+        "name": "Separate unstable reads from unstable rendering",
+        "page": "field-guide/browser.md",
+        "anchor": "b3-separate-unstable-reads-from-unstable-rendering",
+        "evidence": "signal",
+        "note": "R4"
+      },
+      "B4": {
+        "name": "Check a small capability matrix",
+        "page": "field-guide/browser.md",
+        "anchor": "b4-check-a-small-capability-matrix",
+        "evidence": "mechanism",
+        "note": "R12"
+      },
+      "B5": {
+        "name": "Check which changes the application introduced",
+        "page": "field-guide/browser.md",
+        "anchor": "b5-check-which-changes-the-application-introduced",
+        "evidence": "proposal",
+        "note": "R3"
+      },
+      "B6": {
+        "name": "Test temporary storage before inferring churn",
+        "page": "field-guide/browser.md",
+        "anchor": "b6-test-temporary-storage-before-inferring-churn",
+        "evidence": "mechanism",
+        "note": "R12"
+      },
+      "I1": {
+        "name": "Distinguish typing, paste and assisted entry",
+        "page": "field-guide/interaction.md",
+        "anchor": "i1-distinguish-typing-paste-and-assisted-entry",
+        "evidence": "mechanism",
+        "note": "R13"
+      },
+      "I2": {
+        "name": "Check whether a pointer activation was possible",
+        "page": "field-guide/interaction.md",
+        "anchor": "i2-check-whether-a-pointer-activation-was-possible",
+        "evidence": "mechanism",
+        "note": "R13"
+      },
+      "I3": {
+        "name": "Measure active time between steps",
+        "page": "field-guide/interaction.md",
+        "anchor": "i3-measure-active-time-between-steps",
+        "evidence": "mechanism",
+        "note": "R11"
+      },
+      "I4": {
+        "name": "Test the listener before trusting silence",
+        "page": "field-guide/interaction.md",
+        "anchor": "i4-test-the-listener-before-trusting-silence",
+        "evidence": "proposal",
+        "note": "R10"
+      },
+      "I5": {
+        "name": "Separate an assistant's presence from its actions",
+        "page": "field-guide/interaction.md",
+        "anchor": "i5-separate-an-assistants-presence-from-its-actions",
+        "evidence": "signal",
+        "note": "R14"
+      },
+      "I6": {
+        "name": "Calibrate timing against a local control",
+        "page": "field-guide/interaction.md",
+        "anchor": "i6-calibrate-timing-against-a-local-control",
+        "evidence": "mechanism",
+        "note": "R3"
+      }
+    }
+  }
+}

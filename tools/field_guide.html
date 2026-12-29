@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Bot detection &amp; account switching · Field guide</title>
+<style>
+:root{color-scheme:light;--ink:#172e37;--muted:#4f646b;--accent:#086b61;--rule:#d9e3e3;--mint:#dff3ed;--paper:#f4f7f6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.58 system-ui,sans-serif}
+a{color:var(--accent);text-underline-offset:.18em}
+a:hover{text-decoration-thickness:2px}
+button,select,input{font:inherit;color:inherit}
+button,a,select{cursor:pointer}
+:focus-visible{outline:3px solid #eb914f;outline-offset:2px}
+[hidden]{display:none!important}
+header{background:#102f39;color:white}
+.top,main{width:min(100%,1280px);margin:auto}
+.top,.brand,nav,footer,.counts,.label,.filters{display:flex;align-items:center;gap:14px}
+.top{min-height:92px;padding:16px 32px;justify-content:space-between}
+.brand{color:white;text-decoration:none;font-size:19px;font-weight:630;letter-spacing:-.35px;line-height:1.25}
+.brand svg{width:44px;flex-shrink:0;color:#82e3c7}
+.brand small,.overline,.code,.tag,.note,.group h2{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.06em}
+.brand small,.overline,.group h2,.note{text-transform:uppercase}
+.brand small{color:#98e1cd;display:block;padding-bottom:3px}
+nav{gap:20px;flex-wrap:wrap}
+nav a{font-size:14px;color:#effafa;text-decoration:none;font-weight:550;padding:6px 0}
+nav a:hover{text-decoration:underline}
+main{display:grid;grid-template-columns:370px minmax(0,1fr);padding:24px 32px 64px;gap:24px;align-items:start}
+#browse,article{background:white;border:1px solid var(--rule);border-radius:14px}
+#browse{position:sticky;top:14px;max-height:calc(100dvh - 36px);display:flex;flex-direction:column;overflow:hidden}
+.controls{padding:17px 17px 8px;border-bottom:1px solid var(--rule)}
+input,select{width:100%;min-width:0;border:1px solid #b9caca;border-radius:7px;background:white;font-size:14px;height:40px;padding:0 10px}
+input{font-size:16px;height:44px;padding-left:34px}
+.search{position:relative}
+.search svg{position:absolute;top:13px;left:10px;pointer-events:none}
+.filters{gap:8px;margin:10px 0}
+#topic{flex:1}
+#grade{width:45%}
+.counts{justify-content:space-between;color:var(--muted);font-size:13px}
+button{border:0;background:none;font-weight:600;color:var(--accent);padding:5px}
+#list{padding:0 9px 12px;overflow:auto;scroll-padding:10px}
+.group h2{margin:21px 10px 8px;color:var(--muted);font-size:11px;letter-spacing:.045em}
+.item{display:flex;align-items:baseline;gap:9px;padding:10px 11px;border-radius:7px;text-decoration:none;font-size:14px;font-weight:540;line-height:1.4;color:var(--ink)}
+.code{color:var(--muted);min-width:22px}
+.item:hover{background:var(--paper)}
+.item[aria-current]{background:var(--mint);box-shadow:inset 3px 0 var(--accent);color:#094b42}
+.item[aria-current] .code{color:var(--accent)}
+#empty{padding:20px;font-size:14px}
+#reader{min-width:0}
+article{padding:clamp(20px,3.5vw,48px);overflow-wrap:anywhere}
+.overline{color:var(--accent)}
+h1,h2{letter-spacing:-.025em;line-height:1.18}
+h1{font-size:clamp(30px,3vw,41px);margin:13px 0 20px;text-wrap:balance}
+h2{font-size:23px;margin:1.7em 0 .65em;scroll-margin-top:20px}
+.label{font-size:14px;line-height:1.5;gap:10px;margin:0 0 23px;color:var(--muted)}
+.tag{display:inline-block;padding:4px 9px;border-radius:6px;letter-spacing:0}
+.signal{background:#e4edff;color:#214d83}
+.access{background:#daf2e6;color:#155944}
+.proposal{background:#fff0d5;color:#774414}
+.mechanism{background:#eae8f8;color:#514282}
+article p{margin:0 0 1.05em}
+article li{margin-bottom:.6em}
+aside{border-left:3px solid #299583;background:#f0f8f6;margin:1.5em 0 0;padding:17px 20px;font-size:15px;border-radius:0 8px 8px 0}
+aside p{margin:.4em 0 0}
+.note{text-decoration:none}
+footer{margin-top:26px;padding-top:18px;border-top:1px solid var(--rule);justify-content:space-between;font-size:14px;font-weight:600}
+.table{overflow:auto;margin:16px 0 22px}
+table{border-collapse:collapse;font-size:14px;text-align:left;width:100%}
+td,th{padding:10px;vertical-align:top;border-bottom:1px solid var(--rule);min-width:7em}
+th,code{background:#eef4f3}
+code{font-size:.9em;border-radius:3px;padding:.12em .25em}
+pre{overflow:auto;padding:16px;font-size:14px;color:#ecf7f4;background:var(--ink);border-radius:8px}
+pre code{background:none;padding:0}
+#toggle{display:none}
+@media(max-width:940px){
+main{grid-template-columns:300px minmax(0,1fr);gap:14px;padding:16px}
+.top{padding:16px;flex-wrap:wrap;gap:10px}
+nav{gap:16px}
+}
+@media(max-width:760px){
+.top{min-height:auto}
+.brand{font-size:17px}
+.brand svg{width:34px}
+nav{width:100%;justify-content:space-between;gap:6px}
+nav a{font-size:13px}
+@media(max-width:420px){nav{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:0 8px}}
+main{display:block;padding:0 12px 32px}
+#toggle{display:block;position:sticky;z-index:2;top:0;width:100%;text-align:left;background:var(--paper);padding:14px 6px}
+#browse{position:static;max-height:none;margin-bottom:12px}
+#list{max-height:55dvh}
+main:has(#toggle[aria-expanded=false]) #browse{display:none}
+article{padding:20px 18px}
+h1{font-size:29px}
+h2{scroll-margin-top:64px}
+.label{align-items:baseline}
+aside{padding:14px}
+td,th{min-width:8em}
+}
+@media print{
+header,#toggle,#browse,footer{display:none}
+body{background:white}
+main{display:block;width:auto;padding:0}
+article{border:none;padding:0}
+}
+@CATALOG_CSS@
+</style>
+</head>
+<body>
+<header><div class="top">
+<a class="brand" href="#catalog">
+<svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<path d="M7 10h9c9 0 9 28 19 28h6m-6-6 6 6-6 6M7 38h8c4 0 6-4 7-7m5-14c2-5 4-7 8-7h6m-6 6 6-6-6-6"/><circle cx="6" cy="10" r="3"/><circle cx="6" cy="38" r="3"/>
+</svg>
+<span><small>Field guide &nbsp; / &nbsp; @DATE@</small>Bot detection &amp; account switching</span></a>
+<nav aria-label="Reference"><a href="#catalog">Catalog</a><a href="#matrix">Matrix</a><a href="#start">Guide</a><a href="#evidence">Evidence</a><a href="#hardening">Hardening</a><a href="#examples">Examples</a></nav>
+</div></header>
+@INVENTORY@
+<main>
+<button type="button" id="toggle" aria-controls="browse" aria-expanded="false">Browse @COUNT@ checks ↓</button>
+<section id="browse" aria-label="Find a check">
+<div class="controls">
+<div class="search">
+<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#466668" stroke-width="1.8" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M13 13l5 5"/></svg>
+<input type="search" id="search" aria-label="Search checks" placeholder="Search checks and evidence" autocomplete="off">
+</div>
+<div class="filters">
+<select aria-label="Topic" id="topic"><option value="">All topics</option>@TOPICS@</select>
+<select aria-label="Evidence type" id="grade"><option value="">All evidence</option><option value="access">Access</option><option value="signal">Signal</option><option value="mechanism">Mechanism</option><option value="proposal">Proposal</option></select>
+</div>
+<div class="counts"><span id="count" role="status"></span><button id="reset" type="button">Clear filters</button></div>
+</div>
+<div id="list">@LIST@<div id="empty" hidden>No matching checks. Try a shorter search or clear the filters.</div></div>
+</section>
+<div id="reader" tabindex="-1">
+<noscript>Use the Markdown guide with scripting disabled.</noscript>
+@ARTICLES@
+</div>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const items = Array.from(document.querySelectorAll('.item'));
+const links = items.map(link => ({
+  link, page: byId(link.hash.slice(1)),
+  text: byId(link.hash.slice(1)).textContent.toLowerCase().replace(/\s+/g,' ')
+}));
+const topic = byId('topic'), grade = byId('grade'), search = byId('search'), toggle = byId('toggle');
+const mobile = matchMedia('(max-width:760px)');
+function menu(open) {
+  toggle.setAttribute('aria-expanded', open);
+  toggle.textContent = open ? 'Close list ↑' : 'Browse @COUNT@ checks ↓';
+}
+function show(id, scroll) {
+  let target = byId(id);
+  const row = target?.classList.contains('record') ? target : null;
+  const inventory = !id || !!row || id === 'catalog' || id === 'matrix';
+  document.querySelector('main').hidden = inventory;
+  byId('catalog').hidden = !inventory;
+  if (inventory) {
+    menu(false);
+    document.title = (row ? row.querySelector('.name').textContent :
+      id === 'matrix' ? 'Browser matrix' : 'Numbered catalog') + ' · Field guide';
+    catalogUI(id, row);
+    return;
+  }
+  if (!target?.closest('article')) target = byId('S1');
+  const page = target.closest('article');
+  document.querySelectorAll('article').forEach(p => p.hidden = p !== page);
+  const current = links.find(i => i.page === page);
+  items.forEach(item => item.removeAttribute('aria-current'));
+  if (current) {
+    current.link.setAttribute('aria-current','page');
+    const list = byId('list');
+    const row = current.link.getBoundingClientRect(), bounds = list.getBoundingClientRect();
+    if (row.bottom > bounds.bottom || row.top < bounds.top) list.scrollTop += row.top - bounds.top - 56;
+  }
+  document.title = page.querySelector('h1').textContent + ' · Field guide';
+  if (scroll) {
+    menu(false);
+    byId('reader').focus({preventScroll:true});
+    if (target === page) window.scrollTo(0,0);
+    else target.scrollIntoView();
+  }
+}
+function filter() {
+  const terms = search.value.toLowerCase().trim().split(/\s+/);
+  const visible = links.filter(({link,text}) => {
+    link.hidden = !!((topic.value && link.parentElement.dataset.topic !== topic.value)
+      || (grade.value && link.dataset.label !== grade.value)
+      || !terms.every(term => text.includes(term)));
+    return !link.hidden;
+  });
+  document.querySelectorAll('.group').forEach(group => group.hidden = !group.querySelector('.item:not([hidden])'));
+  byId('count').textContent = visible.length + ' of @COUNT@ checks';
+  byId('empty').hidden = visible.length > 0;
+  if (visible.length && !visible.some(i => !i.page.hidden)) {
+    history.replaceState(null, '', '#' + visible[0].page.id);
+    show(visible[0].page.id, false);
+  }
+}
+function clearFilters() { search.value = topic.value = grade.value = ''; filter(); }
+toggle.addEventListener('click', () => {
+  menu(toggle.getAttribute('aria-expanded') !== 'true');
+  window.scrollTo(0,0);
+});
+search.addEventListener('input', filter);
+topic.addEventListener('change', filter);
+grade.addEventListener('change', filter);
+byId('reset').addEventListener('click', clearFilters);
+document.addEventListener('click', event => {
+  const anchor = event.target.closest('a[href^="#"]');
+  if (!anchor) return;
+  if (!anchor.classList.contains('item') && items.some(i => i.hidden && i.hash === anchor.hash)) clearFilters();
+  if (anchor.hash === location.hash) {
+    event.preventDefault();
+    show(anchor.hash.slice(1), true);
+  }
+});
+window.addEventListener('hashchange', () => show(location.hash.slice(1), true));
+show(location.hash.slice(1), !!location.hash);
+byId('count').textContent = '@COUNT@ of @COUNT@ checks';
+</script>
+</body>
+</html>

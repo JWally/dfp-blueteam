@@ -1,0 +1,193 @@
+<section id="catalog" aria-labelledby="catalogTitle" hidden>
+<div class="overline">@SIGNALS@ checks &nbsp; / &nbsp; @BUILDS@ anonymous builds</div>
+<h1 id="catalogTitle">Which checks caught automation?</h1>
+<p class="intro">Open a check to try the code and see results by build. <strong>Driven only</strong> means all three automated runs triggered it and all three controls stayed quiet. Vendor counts are documented minimums. A dash means unconfirmed.</p>
+<div class="switchView"><div class="views"><a href="#catalog" id="listView">Numbered list</a><a href="#matrix" id="gridView">Browser matrix</a></div><div class="studyLinks"><a href="#after-action">What held up ↗</a><a href="#testing">How we tested ↗</a></div></div>
+<div class="options">
+<label>Search<input type="search" id="lookup" autocomplete="off" placeholder="Name, ID or code"></label>
+<label>Sort by<select id="order"><option value="rank">Most documented</option><option value="coverage">Most driven only</option><option value="clean">Lowest control hit rate</option><option value="name">Name</option></select></label>
+<label>Use<select id="use"><option value="">All uses</option><option value="start">Start here</option><option value="check">Corroborate</option><option value="lab">Lab only</option><option value="avoid">Avoid</option></select></label>
+<label>Test<select id="kind"><option value="">All tests</option><option value="pair">Paired (@PAIRS@)</option><option value="event">Input only</option><option value="control">Self-test</option><option value="fixture">Example only</option></select></label>
+<label>Build<select id="build"><option value="">Any</option>@BUILD_CHOICES@</select></label>
+<label>Result<select id="result"><option value="">All results</option><option value="hit">Driven only</option><option value="miss">Quiet in both</option><option value="both">Both fired</option><option value="reverse">Control only</option><option value="mixed">Mixed</option><option value="gap">Incomplete</option><option value="yes">Triggered</option><option value="no">Quiet</option></select></label>
+</div>
+<div class="counts"><span role="status" id="matches"></span><button type="button" id="resetCatalog">Clear filters</button></div>
+<div id="gridPanel" hidden>
+<div class="key" id="legend"></div>
+<p class="hint">The same letter always identifies the same build. Select a row name to read the code and see every repeat. Input and self-test rows have no human comparison. Example-only checks are omitted.</p>
+<div class="sheet" tabindex="0" role="region" aria-label="Browser results by check">
+<table id="matrix"><thead><tr><th scope="col">Check / build</th></tr></thead><tbody></tbody></table>
+</div>
+</div>
+<div id="listPanel">
+<div class="columns"><span>Rank</span><span>Technique</span><span>Vendors</span><span>Test result</span></div>
+<div id="records">@RECORDS@</div>
+</div>
+<p id="noMatches" hidden>No matching checks. Try another result or clear the filters.</p>
+</section>
+<script id="predicates">
+@PREDICATES@
+</script>
+<script>
+const catalogUI = (() => {
+  const get = id => document.getElementById(id);
+  const search = get('lookup'), order = get('order'), build = get('build');
+  const kind = get('kind'), use = get('use'), result = get('result');
+  const controls = [search, order, build, kind, use, result];
+  const head = get('matrix').tHead.rows[0], body = get('matrix').tBodies[0];
+  const symbols = {hit:'✓',miss:'·',both:'×',reverse:'!',mixed:'~',gap:'?',yes:'+',no:'−'};
+  const labels = {};
+  for (const option of result.options) {
+    if (!option.value) continue;
+    labels[option.value] = option.text;
+    const item = document.createElement('span'), mark = document.createElement('b');
+    mark.className = option.value;
+    mark.textContent = symbols[option.value];
+    item.append(mark, option.text);
+    get('legend').append(item);
+  }
+  const names = Array.from(build.options).slice(1).map(o => o.value);
+  for (const name of names) {
+    const th = document.createElement('th');
+    th.textContent = name;
+    th.scope = 'col';
+    head.append(th);
+  }
+  const programs = new Map(fieldChecks.all.map(p => ['sig-' + p.id, p]));
+  function mountExample(row) {
+    const container = row.querySelector('.runner');
+    if (!container || container.childElementCount) return;
+    const program = programs.get(row.id);
+    const prompt = document.createElement('label'), input = document.createElement('textarea');
+    prompt.textContent = 'Try a synthetic observation';
+    input.rows = 3;
+    input.spellcheck = false;
+    input.setAttribute('autocomplete','off');
+    prompt.append(input);
+    const buttons = document.createElement('div'), status = document.createElement('output');
+    status.setAttribute('aria-live','polite');
+    function run() {
+      try {
+        const value = JSON.parse(input.value);
+        const result = program.evaluate(value);
+        status.textContent = result === null ? 'Unknown · missing or invalid field' :
+          result ? 'Triggered' : 'Quiet';
+        status.className = result === null ? 'gap' : result ? 'yes' : 'no';
+      } catch {
+        status.textContent = 'Enter valid JSON';
+        status.className = 'gap';
+      }
+    }
+    function fill(data) {
+      input.value = JSON.stringify(data, null, 2);
+      input.rows = input.value.split('\n').length;
+      run();
+    }
+    input.addEventListener('input', run);
+    for (const [title, sample] of [['Trigger',program.positive],['Quiet',program.negative],['Missing',{}]]) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = title;
+      button.addEventListener('click', () => fill(sample));
+      buttons.append(button);
+    }
+    buttons.append(status);
+    container.append(prompt,buttons);
+    fill(program.positive);
+  }
+  const records = Array.from(get('records').children).map(row => {
+    row.addEventListener('toggle', () => { if (row.open) mountExample(row); });
+    const d = row.dataset, mask = JSON.parse(d.mask), title = row.querySelector('.name').textContent;
+    const badge = row.querySelector('.tested'), number = +d.number;
+    const terms = [number, row.id, title, d.topic, row.querySelector('p').textContent,
+      ...Array.from(row.querySelectorAll('code'), e => e.textContent)].join(' ').toLowerCase();
+    let tr;
+    if (d.mode !== 'fixture') {
+      tr = body.insertRow();
+      const th = document.createElement('th'), link = document.createElement('a');
+      th.scope = 'row';
+      link.href = '#' + row.id;
+      link.textContent = number + '. ' + title;
+      th.append(link);
+      tr.append(th);
+      for (const name of names) {
+        const cell = tr.insertCell(), outcome = mask[name];
+        cell.className = outcome;
+        cell.textContent = symbols[outcome];
+        cell.title = name + ' · ' + labels[outcome];
+        cell.setAttribute('aria-label',cell.title);
+      }
+    }
+    return {row, tr, badge, original:badge.textContent, number, title, terms, mask,
+      mode:d.mode, priority:d.priority, hits:+d.hits, noise:+d.noise};
+  });
+  let matrix = false;
+  function refresh() {
+    const terms = search.value.toLowerCase().trim().split(/\s+/);
+    const metric = ['coverage','clean'].includes(order.value);
+    let count = 0;
+    for (const item of records) {
+      const match = build.value ? item.mask[build.value] : '';
+      const show = (!matrix || item.tr) && (!metric || item.mode === 'pair')
+        && (!use.value || use.value === item.priority) && (!kind.value || kind.value === item.mode)
+        && terms.every(term => item.terms.includes(term)) && (!build.value || match)
+        && (!result.value || (match ? match === result.value : Object.values(item.mask).includes(result.value)));
+      if (show) count++;
+      if (item.tr) item.tr.hidden = !show;
+      item.row.hidden = !show;
+      item.badge.textContent = match ? build.value + ' · ' + labels[match] : item.original;
+    }
+    get('matches').textContent = count + ' of ' + records.length + ' checks' +
+      (metric ? ' · paired only' : matrix || build.value ? ' · measured only' : '');
+    get('noMatches').hidden = count > 0;
+    get('gridPanel').hidden = !matrix || !count;
+    get('listPanel').hidden = matrix || !count;
+    get('listView').setAttribute('aria-current', matrix ? 'false' : 'page');
+    get('gridView').setAttribute('aria-current', matrix ? 'page' : 'false');
+    const col = names.indexOf(build.value) + 1;
+    for (const cell of get('matrix').querySelectorAll('.selected')) cell.classList.remove('selected');
+    if (col) {
+      for (const row of get('matrix').rows) row.cells[col].classList.add('selected');
+      const sheet = get('matrix').parentElement;
+      sheet.scrollLeft = head.cells[col].offsetLeft - head.cells[0].offsetWidth - 16;
+    }
+  }
+  function sort() {
+    const mode = order.value;
+    records.sort((a,b) => {
+      let value = 0;
+      if (mode === 'coverage') value = b.hits-a.hits || a.noise-b.noise;
+      if (mode === 'clean') value = a.noise-b.noise || b.hits-a.hits;
+      if (mode === 'name') value = a.title.localeCompare(b.title);
+      return value || a.number-b.number;
+    });
+    for (const item of records) {
+      get('records').append(item.row);
+      if (item.tr) body.append(item.tr);
+    }
+    refresh();
+  }
+  function reset() {
+    for (const input of controls) input.value = input === order ? 'rank' : '';
+    sort();
+  }
+  for (const input of controls) input.addEventListener('input', () => {
+    if (input === order && ['coverage','clean'].includes(order.value)) kind.value = 'pair';
+    if (input === kind && kind.value !== 'pair' && ['coverage','clean'].includes(order.value)) order.value = 'rank';
+    if (input === order || input === kind) sort();
+    else refresh();
+  });
+  get('resetCatalog').addEventListener('click', reset);
+  return (id, row) => {
+    matrix = id === 'matrix';
+    if (matrix && kind.value === 'fixture') kind.value = '';
+    get('kind').querySelector('[value="fixture"]').disabled = matrix;
+    refresh();
+    if (row) {
+      if (row.hidden) reset();
+      row.open = true;
+      row.scrollIntoView({block:'start'});
+    } else window.scrollTo(0,0);
+  };
+})();
+</script>
